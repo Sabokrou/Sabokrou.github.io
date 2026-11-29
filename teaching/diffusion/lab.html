@@ -1256,7 +1256,7 @@ input[type=number] {
           <div id="wm-math">
             <div class="wm-steps">
               <article><h3>1 · Measure the distance</h3><div class="wm-formula">dᵢ² = Σⱼ (yⱼ − xᵢⱼ)²</div><p id="wm-gap"></p><p id="wm-distance"></p></article>
-              <article><h3>2 · Weigh this route</h3><div class="wm-formula">wᵢ = gᵢ / Σₖ gₖ</div><p id="wm-likelihood"></p><p id="wm-weight"></p></article>
+              <article><h3>2 · Weigh this route</h3><div class="wm-formula">gᵢ ∝ exp[−dᵢ²/(2σ²)]<br>wᵢ = gᵢ / Σₖ gₖ</div><p id="wm-likelihood"></p><p id="wm-weight"></p></article>
               <article><h3>3 · Combine the votes</h3><div class="wm-formula">ε̂ⱼ = Σᵢ wᵢ (yⱼ − xᵢⱼ) / σ</div><p id="wm-contribution"></p><p id="wm-mean"></p></article>
             </div>
             <div class="wm-result"><strong id="wm-direction"></strong><span id="wm-step"></span></div>
@@ -1940,7 +1940,9 @@ function drawWeightLesson() {
   $('wm-row').value=i;
   $('wm-gap').textContent='At waypoint '+(j+1)+', ('+weightDecimal(y)+' − '+weightDecimal(x)+')² = '+((y-x)**2).toFixed(5)+'.';
   $('wm-distance').textContent='Sum over all 15 waypoints for row '+i+' gives dᵢ² = '+distances[i].toFixed(5)+'.';
-  $('wm-likelihood').textContent='For row '+i+', relative Gaussian likelihood gᵢ = '+densityNumber(o.likelihood[i])+'. The closest row has g = 1.';
+  const exponent=-distances[i]/(2*sigma*sigma);
+  const kernel=exponent < -700 ? 'exp('+exponent.toFixed(1)+')' : densityNumber(Math.exp(exponent));
+  $('wm-likelihood').textContent='Gaussian kernel exp('+exponent.toFixed(3)+') ≈ '+kernel+'. Relative to the closest row, gᵢ = '+densityNumber(o.likelihood[i])+'.';
   $('wm-weight').textContent='Divide by the sum '+o.total.toFixed(5)+' to get '+densityNumber(100*weights[i])+'% of the total weight.';
   $('wm-contribution').textContent='This row suggests noise '+weightDecimal(eps)+'. Its weighted contribution is '+weightDecimal(weights[i]*eps)+'.';
   $('wm-mean').textContent='Summing all rows gives ε̂ = '+weightDecimal(noise[j])+' and weighted clean height Σᵢ wᵢxᵢⱼ = '+weightDecimal(clean[j])+'.';
