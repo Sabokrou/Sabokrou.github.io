@@ -95,7 +95,7 @@
             <li><strong>Weight the candidates.</strong> Give route <i>i</i> weight proportional to <span class="inline-math">exp(−<i>d</i>ᵢ² / (2<i>σ</i>²))</span>. Divide by the sum so all 512 weights add to one.</li>
             <li><strong>Estimate one step.</strong> Average the clean routes using those weights. This gives <i>x̂</i>. Estimate the noise as <span class="inline-math">ε̂ = (<i>y</i> − <i>x̂</i>) / <i>σ</i></span> and take the lower-noise step above.</li>
           </ol>
-          <div class="worked"><h3>Back to waypoint 8</h3><p>The observed height was <strong>0.6985</strong>. At σ = 0.25 the weighted clean height is <strong>0.9850</strong>, giving ε̂ ≈ −1.1459. Lowering σ to 0.125 moves the height to <strong>0.8417</strong>. The original 0.8985 is available to us for checking the error.</p></div>
+          <div class="worked"><h3>Back to waypoint 8</h3><p>The observed height was <strong>0.6985</strong>. At σ = 0.25 the weighted clean height is <strong>0.9850</strong>, giving ε̂ ≈ −1.1459. Lowering σ to 0.125 moves the height to <strong>0.8417</strong>. The closest complete route has just 1.44% of the total weight. All 512 rows contribute to the direction. The known original height, 0.8985, lets us check the error afterward.</p></div>
           <a class="experiment-link" href="lab.html?slide=26">Inspect the weights and take the step <span aria-hidden="true">↗</span></a>
         </section>
         <section id="network">
@@ -105,6 +105,7 @@
             <div><h3>During training</h3><p>We choose a clean sample <i>x</i>, draw ε, and make <i>y</i> ourselves. The added noise is the answer key. Train the network to minimise the mean squared difference between its prediction ε̂ and the known ε.</p></div>
             <div><h3>During denoising</h3><p>Give the trained network the current <i>y</i> and <i>σ</i>. In one call it predicts 15 noise values for a route, or a full noise map for an image. The squared-error target teaches it to approximate the average noise consistent with the observation.</p></div>
           </div>
+          <div class="worked"><h3>Why does squared error give the same answer?</h3><p>Imagine holding the observation and σ fixed. Several clean images could have produced it, each implying a different noise draw. The average of those draws minimizes expected squared error. For equally likely training examples with Gaussian corruption, Bayes’ rule gives the weights from the route calculation.</p><p class="inline-math"><strong>Optimal noise prediction</strong> = E[ε | y, σ] = Σᵢ wᵢ (y − xᵢ)/σ.</p><p>A trained model approximates this average using its parameters alone. For waypoint 8, the exact lookup estimates −1.1459 and the trained network estimates −1.0867. Both move upward, to 0.8417 and 0.8343 respectively.</p></div>
           <figure class="photo-figure">
             <div class="photo-stages">
               <figure><img loading="lazy" src="figures/photo-clean.png" width="120" height="80" alt="The original photograph shows a pavilion, sky and trees."><figcaption>Original · σ = 0</figcaption></figure>
@@ -114,7 +115,7 @@
             <figcaption>The reverse pass starts from the middle image. A small convolutional network trained on crops from two other photos reduces pixel RMSE from <strong>0.553 to 0.114</strong> on this held-out photograph. Some fine detail is lost.</figcaption>
           </figure>
           <p class="credit">Photograph by danielbuechele, resized and processed for this experiment. <a href="https://www.flickr.com/photos/danielbuechele/6061409035/">Original photograph</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></p>
-          <a class="experiment-link" href="lab.html?slide=27">Play the photograph forward and backward <span aria-hidden="true">↗</span></a>
+          <a class="experiment-link" href="lab.html?slide=27#wm-image">See the noisy image, predicted noise and next frame <span aria-hidden="true">↗</span></a>
         </section>
         <section id="check">
           <h2>Generate a new route and check it</h2>
