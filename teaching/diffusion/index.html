@@ -14,13 +14,13 @@
   <a class="skip" href="#main">Skip to tutorial</a>
   <header class="mast"><div class="wrap mast-inner">
     <div class="byline"><a href="/">Mohammad Sabokrou</a><span aria-hidden="true">/</span><a href="/teaching/">Teaching</a></div>
-    <nav aria-label="Page"><a href="#tutorial">Tutorial</a><a href="#lab">Interactive lab</a></nav>
+    <nav aria-label="Page"><a href="#tutorial">Tutorial</a><a href="#lab">Interactive lab</a><a href="implementation.html">Implementation guide</a></nav>
   </div></header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="title">
       <div class="hero-copy">
         <h1 id="title">Generative modelling<br>with <em>diffusion</em></h1>
-        <p>A robot can go above an obstacle or below it. Can we learn to draw a new route that takes either path? Follow one training example into noise and back, then use the same idea on a photograph.</p>
+        <p>A robot can go above an obstacle or below it. Can we learn to draw a new route that takes either path? Follow one training example into noise and back, then follow predicted noise maps for a photograph and a generated digit.</p>
         <div class="actions"><a class="primary" href="#tutorial">Start the tutorial <span aria-hidden="true">↓</span></a><a class="text-link" href="lab.html?slide=25">Open the route lab <span aria-hidden="true">↗</span></a></div>
       </div>
       <figure class="hero-map">
@@ -34,22 +34,54 @@
       <aside class="contents"><nav aria-label="Tutorial sections">
         <h2>In this tutorial</h2>
         <a href="#distribution">Learn a distribution</a>
+        <a href="#likelihood">Fit and compare densities</a>
+        <a href="#families">Generative model families</a>
+        <a href="#memorization">Check for memorization</a>
         <a href="#forward">Add noise</a>
         <a href="#score">Read the score</a>
         <a href="#routes">Recover a route</a>
+        <a href="#relations">Connect the waypoints</a>
         <a href="#network">Learn the denoiser</a>
+        <a href="#image-generation">Generate an image</a>
         <a href="#check">Check a sample</a>
         <a href="#lab">Run the lab</a>
+        <a href="implementation.html">Code and saved outputs</a>
       </nav></aside>
       <article class="reader">
         <section id="distribution">
           <h2>What should the robot learn?</h2>
           <p>Give a classifier a completed route and it can estimate <i>p</i>(above | route). Give a generator the map and it can sample a complete route from <i>p</i><sub>θ</sub>(route | map). Every example here uses the same map, so we write <i>p</i><sub>θ</sub>(<i>x</i>) for the distribution of possible routes.</p>
           <p>Each row of the training set contains <strong>15 heights</strong> between fixed endpoints. There are 256 upper routes, each paired with its reflection below the circle. Averaging each column gives a straight path through the obstacle. Learning the distribution lets the robot draw from either family.</p>
-          <details><summary>How does this connect to maximum likelihood and other generators?</summary><div>
-            <p>Maximum likelihood chooses parameters that give the observed examples a high average log density, <span class="inline-math">(1/<i>N</i>) Σᵢ log <i>p</i><sub>θ</sub>(<i>x</i>ᵢ)</span>. To check generalisation, we evaluate examples held out during fitting. In the lecture, two fits concentrated density near the training heights. At the unseen height +0.9, the smoother fit gave about eleven times as much density.</p>
-            <p>An autoregressive model can draw the heights in order. A variational autoencoder can decode a sampled latent vector. A GAN trains a generator against a discriminator. In this tutorial we train a diffusion denoiser using noise we add ourselves.</p>
-          </div></details>
+        </section>
+        <section id="likelihood">
+          <h2>Fit a density, then check a new height</h2>
+          <p>Keep one measurement from each of six routes, their midpoint heights −1.2, −1.0, −0.8, +0.8, +1.0 and +1.2 metres. Each curve below is a candidate density over possible clean heights. Its area is one. Maximum likelihood chooses parameters θ that give the observed heights high average log density.</p>
+          <div class="equation">θ̂ = arg max<sub>θ</sub> (1/N) Σᵢ log p<sub>θ</sub>(hᵢ)</div>
+          <figure class="lesson-figure"><img src="figures/likelihood.png" width="1500" height="540" loading="lazy" alt="Two fitted densities over the same six clean heights. A narrow mixture puts density 0.064 at held-out height 0.9. A smoother mixture puts density 0.725 there."><figcaption>The black marks enter the fit. The orange height +0.9 m is held out. The smoother example assigns it about 11 times as much density.</figcaption></figure>
+          <p>For a continuous variable, density is the vertical value of the curve. Probability is area over an interval. Around +0.9, a small 0.01 m interval has approximately 0.725 × 0.01 = 0.00725 probability under the smoother curve. Evaluation on many held-out examples helps us choose how flexible the model should be.</p>
+        </section>
+        <section id="families">
+          <h2>Four ways to draw a route</h2>
+          <p>Each method must model which heights occur together along a complete route. They differ in how they turn a random draw into the 15 coordinates.</p>
+          <div class="table-scroll"><table class="concept-table"><thead><tr><th>Model</th><th>How it generates</th></tr></thead><tbody>
+            <tr><th>Autoregressive</th><td>Draw each height conditioned on the earlier heights.</td></tr>
+            <tr><th>Variational autoencoder</th><td>Draw a hidden code from a prior and decode it into a route.</td></tr>
+            <tr><th>Generative adversarial network</th><td>Train a generator against a discriminator that judges its samples.</td></tr>
+            <tr><th>Diffusion</th><td>Start with noise and update a whole route using repeated denoising predictions.</td></tr>
+          </tbody></table></div>
+          <p>We use diffusion because we can create noisy inputs and their correct noise targets ourselves. First, a realistic image raises another evaluation question.</p>
+        </section>
+        <section id="memorization">
+          <h2>Can a generated image repeat training data?</h2>
+          <p>Yes. In published experiments, researchers recovered near-duplicate training images from <strong>Stable Diffusion v1.4</strong>. This pair comes from Carlini and colleagues’ USENIX Security 2023 paper.</p>
+          <div class="replication-pair"><figure><img src="figures/memorization-training.jpeg" width="257" height="257" loading="lazy" alt="The training photograph shows two helmeted performers in black suits."><figcaption>Training image</figcaption></figure><figure><img src="figures/memorization-generated.png" width="512" height="512" loading="lazy" alt="The documented Stable Diffusion output repeats the composition, clothing and helmets of the training photograph."><figcaption>Generated output</figcaption></figure></div>
+          <p class="credit">Images reproduced from Carlini et al., Figure 3, first original/generated pair. <a href="https://www.usenix.org/system/files/usenixsecurity23-carlini.pdf#page=6">Paper and figure</a></p>
+          <p>Memorization means that information retained during training can allow the model to reconstruct a particular example during generation. Compare an output with similar training examples as well as judging its visual quality.</p>
+          <details><summary>Related papers and what they tested</summary><div><ul class="reading-list">
+            <li>Carlini et al., <em>Extracting Training Data from Diffusion Models</em>, USENIX Security 2023. They generated candidates, detected extraction, and compared the results with training images. <a href="https://www.usenix.org/conference/usenixsecurity23/presentation/carlini">Read the paper</a></li>
+            <li>Somepalli et al., <em>Diffusion Art or Digital Forgery?</em>, CVPR 2023. They studied whole-image and partial content replication using image retrieval. <a href="https://somepago.github.io/diffrep.html">Paper and project</a></li>
+            <li>Somepalli et al., <em>Understanding and Mitigating Copying in Diffusion Models</em>, NeurIPS 2023. They examined duplicated images, text conditioning and caption-based mitigations. <a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/9521b6e7f33e039e7d92e23f5e37bbf4-Abstract-Conference.html">Read the paper</a></li>
+          </ul></div></details>
         </section>
         <section id="forward">
           <h2>Add noise to a known route</h2>
@@ -62,27 +94,36 @@
             <div class="readout" id="forward-math">0.8985 + 0.25 × (−0.80) ≈ <strong>0.6985</strong></div>
           </div>
           <p>In the lab, <strong>Same draw</strong> lets you see just the effect of scaling. <strong>Fresh draw at every step</strong> adds an independent increment to the previous frame. From noise level <i>a</i> to <i>b</i>, its standard deviation is √(<i>b</i>² − <i>a</i>²), because independent variances add.</p>
+          <details><summary>How does this schedule relate to the standard-normal endpoint?</summary><div><p>This lab uses additive noise, y = x + σε. Each component stays centered on its clean sample, and the whole distribution has covariance Cov(x) + σ²I. At large σ, scaling by σ makes the clean contribution relatively small.</p><p>A common diffusion convention also rescales the clean signal: x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>)ε. As ᾱ<sub>t</sub> approaches zero, the clean contribution shrinks and the distribution approaches a standard normal. The arithmetic examples on this page use the additive convention.</p></div></details>
           <a class="experiment-link" href="lab.html?slide=25">Watch the forward route <span aria-hidden="true">↗</span></a>
         </section>
         <section id="score">
           <h2>Which way is uphill?</h2>
           <p>For this hand calculation, suppose the only possible clean heights are <strong>−1 and +1</strong>, equally likely. Someone gives us a noisy height <i>y</i> = −3 and tells us <i>σ</i> = 2. If the original was −1, a noise draw of −1 would explain it. If it was +1, the draw would have to be −2. The Gaussian gives the first explanation more weight.</p>
+          <p>Repeatedly corrupting −1 gives a Gaussian centered at −1. Repeating this for +1 gives another Gaussian centered at +1. Both have variance 4. The dark curve averages these two densities, so one visible hump contains both possible clean origins.</p>
+          <div class="equation">p<sub>σ</sub>(y) = ½ N(y; −1, 4) + ½ N(y; +1, 4)</div>
           <div class="widget score-widget">
             <div class="widget-head"><h3>Move your finger along the density</h3><span>Two heights · σ = 2</span></div>
             <p>Put the dot at −3. Which side of the curve rises? Then move it to +3 and see what changes.</p>
             <label class="slider-label" for="observed">Observed height <i>y</i> <output for="observed" id="y-out">−3.00</output></label>
             <input id="observed" type="range" min="-4" max="4" step="0.25" value="-3" aria-valuetext="minus three" disabled>
+            <div class="curve-key" aria-label="Curve legend"><span class="key-low">Centered at −1</span><span class="key-high">Centered at +1</span><span class="key-mix">Equal-weight mixture</span></div>
             <div class="density"><img id="score-poster" src="figures/score.webp" width="945" height="297" alt="At y equals minus three the noisy density rises to the right."><canvas id="density-chart" hidden role="img" aria-label="Noisy density and direction at the selected height"></canvas></div>
-            <table class="weights-table"><thead><tr><th scope="col">Possible clean height</th><th scope="col">Implied noise</th><th scope="col">Weight given <i>y</i></th></tr></thead><tbody>
-              <tr><th scope="row">−1</th><td id="eps-low">−1.00</td><td id="weight-low">81.8%</td></tr>
-              <tr><th scope="row">+1</th><td id="eps-high">−2.00</td><td id="weight-high">18.2%</td></tr>
+            <table class="weights-table"><thead><tr><th scope="col">Possible clean height</th><th scope="col">Density at y</th><th scope="col">Implied noise</th><th scope="col">Weight given <i>y</i></th></tr></thead><tbody>
+              <tr><th scope="row">−1</th><td id="density-low">0.1210</td><td id="eps-low">−1.00</td><td id="weight-low">81.8%</td></tr>
+              <tr><th scope="row">+1</th><td id="density-high">0.0270</td><td id="eps-high">−2.00</td><td id="weight-high">18.2%</td></tr>
             </tbody></table>
+            <p id="weight-calculation">For −1, weight = 0.1210 / (0.1210 + 0.0270) ≈ 81.8%.</p>
             <p class="score-reading" id="score-explanation">Estimated noise −1.182 · score +0.591 · uphill to the right.</p>
           </div>
+          <details><summary>How do we calculate a Gaussian density?</summary><div><div class="equation">q(y | xᵢ) = exp[−(y − xᵢ)²/(2σ²)] / (σ√(2π))</div><p>At y = −3 and σ = 2, the densities under the −1 and +1 components are 0.1210 and 0.0270. For equally likely clean origins, normalize those two values to get the posterior weights. The common coefficient 1/(σ√(2π)) cancels.</p></div></details>
           <p>The <strong>score</strong> is the slope of the log density of noisy heights at the current noise level. In this Gaussian example, <span class="inline-math">score = −ε̂ / σ</span>, where ε̂ is the weighted average of the possible noise draws. At −3 the score is positive. A small move to the right raises the noisy-data density.</p>
           <details open><summary>Where does the backward update come from?</summary><div>
             <p>At the current level, estimate the clean height as <span class="inline-math"><i>x̂</i> = <i>y</i> − <i>σ</i> ε̂</span>. To take a smaller step, put back the estimated noise at the lower level. This gives the update used in this lab.</p>
             <div class="equation" aria-label="Next y equals y minus the current sigma minus the next sigma, multiplied by the estimated noise"><i>y</i><sub>next</sub> = <i>x̂</i> + <i>σ</i><sub>next</sub> ε̂ = <i>y</i> − (<i>σ</i> − <i>σ</i><sub>next</sub>) ε̂</div>
+            <p>Equivalently, take a fraction 1 − s/σ of the displacement toward the weighted clean estimate x̂. When s = σ/2, the next height is the average of y and x̂.</p>
+            <div class="equation">y<sub>next</sub> = y + (1 − s/σ)(x̂ − y)</div>
+            <p id="half-step">Here x̂ ≈ 0.818(−1) + 0.182(+1) = −0.635. Halving σ gives (−3 − 0.635)/2 ≈ −1.818.</p>
             <p id="next-explanation">At y = −3, lowering σ from 2 to 1 gives −3 − (2 − 1) × (−1.182) ≈ −1.818.</p>
             <p>The next step uses the new height and the new noise level. The direction can change as the noisy distribution changes. Different starting draws can lead to different clean-looking samples.</p>
           </div></details>
@@ -90,6 +131,7 @@
         <section id="routes">
           <h2>Use all 512 routes to go backward</h2>
           <p>The ±1 example had two candidate heights. In the actual dataset a height can be 0.50, 0.75 or any value in a training row. Given an entire noisy route, compare it with <strong>every complete training route</strong>. Each candidate receives one weight shared across its 15 waypoints.</p>
+          <p>At a fixed positive σ, the full noisy distribution is a mixture of <strong>512 Gaussians in 15 dimensions</strong>. Each component is centered on a complete clean route and has covariance σ²I. Increasing the noise broadens these components. For this balanced dataset the mixture mean is zero, while every component retains its own clean-route center.</p>
           <ol class="method">
             <li><strong>Measure distance.</strong> For each route <i>i</i>, sum the 15 squared differences, <span class="inline-math"><i>d</i>ᵢ² = Σⱼ (<i>y</i>ⱼ − <i>x</i>ᵢⱼ)²</span>.</li>
             <li><strong>Weight the candidates.</strong> Give route <i>i</i> weight proportional to <span class="inline-math">exp(−<i>d</i>ᵢ² / (2<i>σ</i>²))</span>. Divide by the sum so all 512 weights add to one.</li>
@@ -97,6 +139,16 @@
           </ol>
           <div class="worked"><h3>Back to waypoint 8</h3><p>The observed height was <strong>0.6985</strong>. At σ = 0.25 the weighted clean height is <strong>0.9850</strong>, giving ε̂ ≈ −1.1459. Lowering σ to 0.125 moves the height to <strong>0.8417</strong>. The closest complete route has just 1.44% of the total weight. All 512 rows contribute to the direction. The known original height, 0.8985, lets us check the error afterward.</p></div>
           <a class="experiment-link" href="lab.html?slide=26">Inspect the weights and take the step <span aria-hidden="true">↗</span></a>
+        </section>
+        <section id="relations">
+          <h2>How can another waypoint change the answer?</h2>
+          <p>Independent noise is added to coordinates of a structured route. When the clean route is unknown, the other observed coordinates help decide which route could have produced it.</p>
+          <div class="widget neighbor-widget"><h3>Keep waypoint 4 at zero. Change only its neighbor.</h3><p>Use two equally likely clean pairs, U = (+1, +1) and L = (−1, −1), with σ = 1. The first noisy value stays at zero.</p>
+            <label class="slider-label" for="neighbor">Noisy waypoint 5 <output id="neighbor-value" for="neighbor">+0.9</output></label><input id="neighbor" type="range" min="-1" max="1" step="0.1" value="0.9">
+            <p id="neighbor-weights">U gets 85.8% weight and L gets 14.2%.</p><p class="readout" id="neighbor-step">Waypoint 4 moves from 0 to +0.358 when σ falls to 0.5.</p>
+          </div>
+          <p>A network that receives all noisy heights can use this relationship. During training, its fourth output is compared with the fourth known noise draw. Using the neighboring height helps it reduce that error across examples.</p>
+          <a class="experiment-link" href="implementation.html#cell-predict-route-noise">See where the route network combines the 15 heights</a>
         </section>
         <section id="network">
           <h2>Why learn a denoiser?</h2>
@@ -106,6 +158,8 @@
             <div><h3>During denoising</h3><p>Give the trained network the current <i>y</i> and <i>σ</i>. In one call it predicts 15 noise values for a route, or a full noise map for an image. The squared-error target teaches it to approximate the average noise consistent with the observation.</p></div>
           </div>
           <div class="worked"><h3>Why does squared error give the same answer?</h3><p>Imagine holding the observation and σ fixed. Several clean images could have produced it, each implying a different noise draw. The average of those draws minimizes expected squared error. For equally likely training examples with Gaussian corruption, Bayes’ rule gives the weights from the route calculation.</p><p class="inline-math"><strong>Optimal noise prediction</strong> = E[ε | y, σ] = Σᵢ wᵢ (y − xᵢ)/σ.</p><p>A trained model approximates this average using its parameters alone. For waypoint 8, the exact lookup estimates −1.1459 and the trained network estimates −1.0867. Both move upward, to 0.8417 and 0.8343 respectively.</p></div>
+          <details><summary>Why does the conditional mean minimize squared error?</summary><div><p>At a fixed input (y, σ), write m = E[ε | y, σ]. For any prediction a, expected squared error is the error at m plus ‖a − m‖². The smallest value occurs at a = m. With our empirical prior and Gaussian corruption, Bayes’ rule gives exactly the lookup weights.</p><div class="equation">E[‖ε − a‖² | y, σ] = E[‖ε − m‖² | y, σ] + ‖a − m‖²</div></div></details>
+          <p>At deployment the inputs are the current noisy array and its noise level. The predictor evaluates the parameters learned during training. A route needs 15 noise outputs; an RGB image needs one output for every pixel channel.</p>
           <figure class="photo-figure">
             <div class="photo-stages">
               <figure><img loading="lazy" src="figures/photo-clean.png" width="120" height="80" alt="The original photograph shows a pavilion, sky and trees."><figcaption>Original · σ = 0</figcaption></figure>
@@ -116,6 +170,17 @@
           </figure>
           <p class="credit">Photograph by danielbuechele, resized and processed for this experiment. <a href="https://www.flickr.com/photos/danielbuechele/6061409035/">Original photograph</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></p>
           <a class="experiment-link" href="lab.html?slide=27#wm-image">See the noisy image, predicted noise and next frame <span aria-hidden="true">↗</span></a>
+        </section>
+        <section id="image-generation">
+          <h2>Generate a digit from noise</h2>
+          <p>Recovery starts from a corrupted observation. Generation starts from a fresh random array. This separate small model begins with 64 independent Gaussian draws for an 8 × 8 grayscale digit and makes 32 updates. Each displayed row shows one call from the same run.</p>
+          <div class="digit-grid"><span>Call</span><strong>Current image</strong><strong>Predicted noise</strong><strong>Next image</strong>
+<span class="digit-level"><strong>1</strong><small>σ 5.00<br>s 4.21</small></span><img loading="lazy" src="figures/digit-0-input.png" width="256" height="256" alt="Call 1, current sampled image."><img loading="lazy" src="figures/digit-0-noise.png" width="256" height="256" alt="Call 1, actual predicted signed noise map."><img loading="lazy" src="figures/digit-0-next.png" width="256" height="256" alt="Call 1, image after the update."><span class="digit-level"><strong>13</strong><small>σ 0.643<br>s 0.542</small></span><img loading="lazy" src="figures/digit-12-input.png" width="256" height="256" alt="Call 13, current sampled image."><img loading="lazy" src="figures/digit-12-noise.png" width="256" height="256" alt="Call 13, actual predicted signed noise map."><img loading="lazy" src="figures/digit-12-next.png" width="256" height="256" alt="Call 13, image after the update."><span class="digit-level"><strong>32</strong><small>σ 0.025<br>s 0</small></span><img loading="lazy" src="figures/digit-31-input.png" width="256" height="256" alt="Call 32, current sampled image."><img loading="lazy" src="figures/digit-31-noise.png" width="256" height="256" alt="Call 32, actual predicted signed noise map."><img loading="lazy" src="figures/digit-31-next.png" width="256" height="256" alt="Call 32, image after the update.">
+          </div>
+          <p class="credit">Pixels keep the same display contrast at every step. Blue noise-map values are negative, red values positive, and near-white values close to zero. Calls between 1, 13 and 32 are omitted from this view.</p>
+          <div class="equation">Next image = current image − (σ − s) × predicted noise</div>
+          <p>Feed the next image and its new level s back into the same model. The final update uses s = 0. This small denoiser predicts a clean estimate D(y, σ); its corresponding noise estimate is (y − D)/σ.</p>
+          <a class="experiment-link" href="implementation.html#digit-source">Read the complete digit-generation code and saved output</a>
         </section>
         <section id="check">
           <h2>Generate a new route and check it</h2>
@@ -138,6 +203,7 @@
         <option value="24">The average route</option><option value="25" selected>Forward noise</option><option value="26">Reverse with data</option><option value="27">Photograph, forward and back</option><option value="28">The trained network</option><option value="29">Steps and collisions</option><option value="30">Check a route</option>
       </select><button type="button" id="load-lab">Load experiment</button></div>
       <div id="embed-frame"></div>
+      <p><a class="experiment-link" href="implementation.html">Implementation guide with all code cells and saved outputs</a></p>
       <p class="downloads"><a href="route-lab.ipynb" download>Download the notebook</a> <span>·</span> <a href="lab.html" download="Diffusion-Route-Demo.html">Download the offline HTML lab</a></p>
     </div></section>
     <footer class="wrap footer"><h2>Further reading</h2><p><a href="https://ocw.mit.edu/courses/6-7960-deep-learning-fall-2024/resources/mit6_7960_f24_lec14_pdf/">Phillip Isola · Deep Generative Models I, MIT</a><br><a href="https://arxiv.org/abs/2206.00364">Tero Karras and colleagues · Elucidating the Design Space of Diffusion-Based Generative Models</a></p><a href="#title">Back to top ↑</a></footer>

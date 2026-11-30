@@ -55,7 +55,7 @@
     ctx.scale(ratio, ratio);
     const left = 39, right = width - 17, top = 24, bottom = height - 33;
     const x = v => left + (v + 5) * (right - left) / 10;
-    const h = v => bottom - v * (bottom - top) / 0.2;
+    const h = v => bottom - v * (bottom - top) / 0.22;
     ctx.fillStyle = '#f3f5ee';
     ctx.fillRect(0, 0, width, height);
     ctx.font = '12px system-ui, sans-serif';
@@ -76,7 +76,19 @@
       if (n === 0) ctx.moveTo(x(v), h(noisyDensity(v)));
       else ctx.lineTo(x(v), h(noisyDensity(v)));
     }
-    ctx.strokeStyle = '#176f64'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = '#20383e'; ctx.lineWidth = 2.8; ctx.stroke();
+    for (const [center, color] of [[-1, '#a44b2c'], [1, '#587c9c']]) {
+      ctx.beginPath();
+      for (let n=0;n<=220;n++) {
+        const v=-5+10*n/220;
+        const density=gaussianWeight((v-center)/2)/(2*Math.sqrt(2*Math.PI));
+        if (n===0) ctx.moveTo(x(v),h(density)); else ctx.lineTo(x(v),h(density));
+      }
+      ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();
+      const density=gaussianWeight((y-center)/2)/(2*Math.sqrt(2*Math.PI));
+      ctx.beginPath();ctx.arc(x(y),h(density),3.6,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+    }
+
     ctx.fillStyle = '#435954'; ctx.textAlign = 'center';
     for (const mark of [-4, -2, 0, 2, 4]) ctx.fillText(String(mark).replace('-', '−'), x(mark), bottom + 15);
     ctx.fillText('Noisy height y', (left + right) / 2, height - 3);
@@ -106,6 +118,12 @@
     const score = -averageNoise / 2;
     byId('y-out').value = format(y, 2);
     observed.setAttribute('aria-valuetext', 'observed height ' + y);
+    const densityLow=a/(2*Math.sqrt(2*Math.PI)), densityHigh=b/(2*Math.sqrt(2*Math.PI));
+    byId('density-low').textContent=format(densityLow,4);
+    byId('density-high').textContent=format(densityHigh,4);
+    byId('weight-calculation').textContent='For −1, weight = '+format(densityLow,4)+' / ('+format(densityLow,4)+' + '+format(densityHigh,4)+') ≈ '+(100*weight).toFixed(1)+'%.';
+    const cleanMean=1-2*weight;
+    byId('half-step').textContent='Weighted clean height '+format(cleanMean,3)+'. Halving σ gives ('+format(y,2)+' + ('+format(cleanMean,3)+')) / 2 ≈ '+format((y+cleanMean)/2,3)+'.';
     byId('eps-low').textContent = format(epsLow, 2);
     byId('eps-high').textContent = format(epsHigh, 2);
     byId('weight-low').textContent = (100 * weight).toFixed(1) + '%';
@@ -128,6 +146,17 @@
   if ('ResizeObserver' in window) new ResizeObserver(updateScore).observe(canvas);
   else window.addEventListener('resize', updateScore);
 
+  const neighbor=byId('neighbor');
+  function updateNeighbor() {
+    const value=Number(neighbor.value);
+    const upper=1/(1+Math.exp(-2*value));
+    const next=(2*upper-1)/2;
+    byId('neighbor-value').value=signed(value,1);
+    byId('neighbor-weights').textContent='U gets '+(upper*100).toFixed(1)+'% weight and L gets '+((1-upper)*100).toFixed(1)+'%.';
+    byId('neighbor-step').textContent='Waypoint 4 moves from 0 to '+signed(next,3)+' when σ falls to 0.5.';
+  }
+  neighbor.addEventListener('input',updateNeighbor);updateNeighbor();
+
   document.querySelector('.embed-controls').hidden = false;
   byId('load-lab').addEventListener('click', () => {
     const select = byId('lab-start');
@@ -139,7 +168,7 @@
   });
 
   if ('IntersectionObserver' in window) {
-    const links = Array.from(document.querySelectorAll('.contents a'));
+    const links = Array.from(document.querySelectorAll('.contents a')).filter(a => a.hash && document.getElementById(a.hash.slice(1)));
     const active = new Map();
     const tracker = new IntersectionObserver(entries => {
       for (const entry of entries) active.set(entry.target.id, entry.isIntersecting);
