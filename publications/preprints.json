@@ -1,8 +1,31 @@
 {
-  "checked_at": "2026-11-30",
-  "window_start": "2026-05-30",
-  "window_end": "2026-11-30",
+  "checked_at": "2026-12-03",
+  "window_start": "2026-06-03",
+  "window_end": "2026-12-03",
   "papers": [
+    {
+      "id": "arxiv-2611-39184",
+      "arxiv_id": "2611.39184",
+      "title": "Semantic Apertures: Recognizing Structure Under Competing Visual Content",
+      "authors": "Kianoosh Vadaei, Melika Shirian, <strong>Mohammad Sabokrou</strong>",
+      "year": 2026,
+      "meta": "Preprint \u00b7 2026-11-29",
+      "topic": "Recent research",
+      "paper": "https://arxiv.org/abs/2611.39184",
+      "pdf": "https://arxiv.org/pdf/2611.39184",
+      "code": null,
+      "image": "unreviewed-preprint.webp",
+      "image_kind": "pending-figure-review",
+      "first_posted": "2026-11-29",
+      "publication_status": "preprint",
+      "comment": "Includes supplementary material. Dataset publicly available at https://huggingface.co/datasets/smntccccc/semantic_apertures",
+      "verified_at": "2026-12-03",
+      "publication_checks": [
+        "arXiv metadata",
+        "Known publications",
+        "Crossref title and author match"
+      ]
+    },
     {
       "id": "causa",
       "arxiv_id": "2610.13112",
@@ -20,7 +43,7 @@
       "first_posted": "2026-10-09",
       "publication_status": "preprint",
       "comment": "5 pages, 1 figures, 4 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-03",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
@@ -44,7 +67,7 @@
       "first_posted": "2026-10-04",
       "publication_status": "preprint",
       "comment": "5 pages, 2 figures, 2 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-03",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
