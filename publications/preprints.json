@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-07",
-  "window_start": "2026-06-07",
-  "window_end": "2026-12-07",
+  "checked_at": "2026-12-08",
+  "window_start": "2026-06-08",
+  "window_end": "2026-12-08",
   "papers": [
     {
       "id": "arxiv-2611-39184",
@@ -19,7 +19,7 @@
       "first_posted": "2026-11-29",
       "publication_status": "preprint",
       "comment": "Includes supplementary material. Dataset publicly available at https://huggingface.co/datasets/smntccccc/semantic_apertures",
-      "verified_at": "2026-12-07",
+      "verified_at": "2026-12-08",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
@@ -43,7 +43,7 @@
       "first_posted": "2026-10-09",
       "publication_status": "preprint",
       "comment": "5 pages, 1 figures, 4 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-12-07",
+      "verified_at": "2026-12-08",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
@@ -67,7 +67,7 @@
       "first_posted": "2026-10-04",
       "publication_status": "preprint",
       "comment": "5 pages, 2 figures, 2 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-12-07",
+      "verified_at": "2026-12-08",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
