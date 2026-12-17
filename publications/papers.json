@@ -1,5 +1,20 @@
 [
   {
+    "id": "robustness-after-specialization",
+    "title": "Robustness After Specialization: Installing Adversarial Robustness in Speech Foundation Model Descendants",
+    "authors": "Aref Mousavi, Raoof Zare Moayedi, Amirparsa Safari, Kiarash Kiani Feriz, Shahab Sherafat, <strong>Mohammad Sabokrou</strong>, Mohammad Hossein Rohban",
+    "meta": "ICLR 2027",
+    "topic": "Audio & speech robustness",
+    "image": "robustness-after-specialization.svg",
+    "image_exists": true,
+    "year": 2027,
+    "paper": "https://openreview.net/forum?id=x0shkkfUKm",
+    "pdf": "https://openreview.net/pdf?id=x0shkkfUKm",
+    "code": null,
+    "image_kind": "generated-illustration",
+    "image_note": "One shared robustness update applied to several fine-tuned speech models."
+  },
+  {
     "id": "crane",
     "title": "Crane: Context-Guided Prompt Learning and Attention Refinement for Zero-Shot Anomaly Detection",
     "authors": "Alireza Salehi, Mohammadreza Salehi, Reshad Hosseini, Cees G. M. Snoek, Makoto Yamada, <strong>Mohammad Sabokrou</strong>",
