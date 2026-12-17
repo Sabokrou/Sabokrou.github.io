@@ -8,7 +8,23 @@
     <name>Mohammad Sabokrou</name>
     <uri>https://sabokrou.github.io/</uri>
   </author>
-  <updated>2026-12-16T14:37:44Z</updated>
+  <updated>2026-12-17T13:32:56Z</updated>
+  <entry>
+    <id>https://sabokrou.github.io/news/#newuu-kakenhi-funding</id>
+    <title>Our team at New Uzbekistan University secured a $500K grant for our next project. A KAKENHI (B) grant from Japan will also support our research.</title>
+    <updated>2026-12-17T13:32:56Z</updated>
+    <published>2026-12-17T00:00:00Z</published>
+    <link href="https://sabokrou.github.io/news/#newuu-kakenhi-funding" rel="alternate" />
+    <summary type="text">Our team at New Uzbekistan University secured a $500K grant for our next project. A KAKENHI (B) grant from Japan will also support our research.</summary>
+  </entry>
+  <entry>
+    <id>https://sabokrou.github.io/news/#aref-mousavi-iclr</id>
+    <title>Congratulations to Aref Mousavi! ICLR accepted his paper Robustness After Specialization: Installing Adversarial Robustness in Speech Foundation Model Descendants, a collaboration with Dr. Mohammad Hossein Rohban at Sharif University of Technology.</title>
+    <updated>2026-12-17T13:32:56Z</updated>
+    <published>2026-12-17T00:00:00Z</published>
+    <link href="https://sabokrou.github.io/news/#aref-mousavi-iclr" rel="alternate" />
+    <summary type="text">Congratulations to Aref Mousavi! ICLR accepted his paper Robustness After Specialization: Installing Adversarial Robustness in Speech Foundation Model Descendants, a collaboration with Dr. Mohammad Hossein Rohban at Sharif University of Technology.</summary>
+  </entry>
   <entry>
     <id>https://sabokrou.github.io/news/#bukhara-talk-2026</id>
     <title>Invited talk at Bukhara State University — Reliable AI Beyond the Benchmark (slides).</title>
