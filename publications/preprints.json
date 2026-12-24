@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-23",
-  "window_start": "2026-06-23",
-  "window_end": "2026-12-23",
+  "checked_at": "2026-12-24",
+  "window_start": "2026-06-24",
+  "window_end": "2026-12-24",
   "papers": [
     {
       "id": "arxiv-2611-39184",
@@ -19,7 +19,30 @@
       "first_posted": "2026-11-29",
       "publication_status": "preprint",
       "comment": "Includes supplementary material. Dataset publicly available at https://huggingface.co/datasets/smntccccc/semantic_apertures",
-      "verified_at": "2026-12-23",
+      "verified_at": "2026-12-24",
+      "publication_checks": [
+        "arXiv metadata",
+        "Known publications",
+        "Crossref title and author match"
+      ]
+    },
+    {
+      "id": "arxiv-2612-39151",
+      "arxiv_id": "2612.39151",
+      "title": "Not All Token Flips Matter: Measuring Functional Fragility of Neural Speech Tokenizers",
+      "authors": "Mohammad Khalooei, <strong>Mohammad Sabokrou</strong>",
+      "year": 2026,
+      "meta": "Preprint \u00b7 2026-11-09",
+      "topic": "Recent research",
+      "paper": "https://arxiv.org/abs/2612.39151",
+      "pdf": "https://arxiv.org/pdf/2612.39151",
+      "code": "https://github.com/khalooei/CTM-Speech",
+      "image": "unreviewed-preprint.webp",
+      "image_kind": "pending-figure-review",
+      "first_posted": "2026-11-09",
+      "publication_status": "preprint",
+      "comment": "Submitted to IEEE ICASSP 2027",
+      "verified_at": "2026-12-24",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
@@ -43,7 +66,7 @@
       "first_posted": "2026-10-09",
       "publication_status": "preprint",
       "comment": "5 pages, 1 figures, 4 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-12-23",
+      "verified_at": "2026-12-24",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
@@ -67,7 +90,7 @@
       "first_posted": "2026-10-04",
       "publication_status": "preprint",
       "comment": "5 pages, 2 figures, 2 tables. Submitted to IEEE ICASSP 2027",
-      "verified_at": "2026-12-23",
+      "verified_at": "2026-12-24",
       "publication_checks": [
         "arXiv metadata",
         "Known publications",
